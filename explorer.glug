@@ -1,0 +1,1192 @@
+version 8
+name 'Sip Explorer'
+source :shortbread, type: 'vector', url: 'https://vector.openstreetmap.org/shortbread_v1/tilejson.json'
+
+sprite 'https://tiles.basemaps.cartocdn.com/gl/voyager-gl-style/sprite'
+
+layer(:background, source: :shortbread, type: :background) {
+  background_color '#fbf8f3'
+}
+
+layer(:landcover, source: :shortbread, source_layer: :land) {
+  filter kind.in('forest', 'grass', 'recreation_ground')
+  fill_color interpolate([:linear], zoom,
+    8, 'rgba(197, 225, 178, 0.2)',
+    9, 'rgba(197, 225, 178, 0.25)',
+    11, 'rgba(197, 225, 178, 0.35)',
+    13, 'rgba(197, 225, 178, 0.4)',
+    15, '#e0ecd3')
+}
+
+# national_park and nature_reserve are not included in shortbread
+layer(:landuse_residential, source: :shortbread, source_layer: :land) {
+  filter kind == 'residential'
+  fill_color interpolate([:linear], zoom,
+    5, 'rgba(243, 234, 220, 0.5)',
+    8, 'rgba(243, 234, 220, 0.45)',
+    9, 'rgba(243, 234, 220, 0.4)',
+    11, 'rgba(243, 234, 220, 0.35)',
+    13, 'rgba(243, 234, 220, 0.3)',
+    15, 'rgba(243, 234, 220, 0.25)',
+    16, 'rgba(243, 234, 220, 0.15)')
+}
+layer(:landuse, source: :shortbread, source_layer: :land) {
+  filter kind.in('cemetery', 'stadium')
+  fill_color interpolate([:linear], zoom,
+    8, 'rgba(197, 225, 178, 0.2)',
+    9, 'rgba(197, 225, 178, 0.25)',
+    11, 'rgba(197, 225, 178, 0.35)',
+    13, 'rgba(197, 225, 178, 0.4)',
+    15, '#e0ecd3')
+}
+
+# TODO: waterway
+
+# layer(:boundary_county, source: :shortbread, source_layer: :boundaries) {
+#   filter (admin_level == 6)
+#   line_color interpolate_lab([:linear], zoom,
+#     4, '#d4d5d6',
+#     9, '#d4d5d6',
+#     11, '#e1c5c7')
+# }
+layer(:boundary_state, source: :shortbread, source_layer: :boundaries) {
+  filter (admin_level == 4) & (maritime != true)
+  line_color interpolate_lab([:linear], zoom,
+    4, '#d4d5d6',
+    5, '#d4d5d6',
+    6, '#e1c5c7')
+  line_width interpolate([:linear], zoom,
+    4, 0.5,
+    7, 1,
+    8, 1,
+    9, 1.2)
+}
+
+layer(:water, source: :shortbread, source_layer: :water_polygons) {
+  fill_color '#b0d0d6'
+}
+layer(:ocean, source: :shortbread, source_layer: :ocean) {
+  fill_color '#b0d0d6'
+}
+
+layer(:water_shadow, source: :shortbread, source_layer: :water_polygons) {
+  fill_color 'rgba(203, 225, 228, 1)'
+  fill_translate_anchor :map
+  fill_translate interpolate([:linear], zoom,
+    0, literal(0, 2),
+    6, literal(0, 1),
+    14, literal(0, 1),
+    17, literal(0, 2))
+}
+layer(:ocean_shadow, source: :shortbread, source_layer: :ocean) {
+  fill_color 'rgba(203, 225, 228, 1)'
+  fill_translate_anchor :map
+  fill_translate interpolate([:linear], zoom,
+    0, literal(0, 2),
+    6, literal(0, 1),
+    14, literal(0, 1),
+    17, literal(0, 2))
+}
+
+layer(:aeroway_runway, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind == 'runway'
+  line_color '#e8e8e8'
+  line_width interpolate([:linear], zoom,
+    11, 1,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10)
+}
+layer(:aeroway_taxiway, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind == 'taxiway'
+  line_color '#e8e8e8'
+  line_width interpolate([:linear], zoom,
+    13, 0.5,
+    14, 1,
+    15, 2,
+    16, 4)
+}
+
+layer(:waterway_label, source: :shortbread, source_layer: :water_lines_labels) {
+  filter kind == 'river'
+
+  symbol_placement :line
+  symbol_spacing 300
+
+  text_field '{name}'
+  text_font literal('Montserrat Regular Italic',
+    'Noto Sans Italic',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    9, 8,
+    10, 9)
+  text_padding 2
+  text_offset interpolate([:linear], zoom,
+    6, literal(0, -0.2),
+    11, literal(0, -0.4),
+    12, literal(0, -0.6))
+  text_color '#51909c'
+  text_halo_color '#e2eef0'
+  text_halo_width 1
+}
+layer(:tunnel_service_case, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter (kind == 'service') & (tunnel == true)
+  line_cap :round
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 1,
+    16, 3,
+    17, 6,
+    18, 8)
+  line_color '#e6dfcb'
+}
+
+layer(:tunnel_minor_case, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified', 'living_street') & (tunnel == true)
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 0.5,
+    14, 2,
+    15, 4,
+    16, 6,
+    17, 10,
+    18, 14)
+  line_color '#e6dfcb'
+}
+layer(:tunnel_sec_case, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('secondary', 'tertiary') & (tunnel == true)
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 1,
+    13, 2,
+    14, 5,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#e6dfcb'
+}
+
+layer(:tunnel_pri_case, zoom: 8.., source: :shortbread, source_layer: :streets) {
+  filter (kind == 'primary') & (tunnel == true) & _!(link == true)
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_color '#e6dfcb'
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+}
+
+layer(:tunnel_tru_case, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter (kind == 'trunk') & (tunnel == true) & _!(link == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_color '#fbdb98'
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+}
+layer(:tunnel_mot_case, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter (kind == 'motorway') & (tunnel == true) & _!(link == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_color '#fbdb98'
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+}
+
+layer(:tunnel_path, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('footway', 'cycleway', 'path', 'track') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 0.5,
+    16, 1,
+    18, 3)
+  line_color '#d7d7d7'
+  line_dasharray step(zoom,
+    literal(2, 2),
+    17, literal(3, 3))
+}
+
+layer(:tunnel_service_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter (kind == 'service') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 2,
+    16, 2,
+    17, 4,
+    18, 6)
+  line_color '#f0eee7'
+}
+layer(:tunnel_minor_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 3,
+    16, 4,
+    17, 8,
+    18, 12)
+  line_color 'rgba(238, 238, 238, 1)'
+}
+layer(:tunnel_sec_fill, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('secondary', 'tertiary') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    11, 2,
+    13, 2,
+    14, 3,
+    15, 4,
+    16, 6,
+    17, 10,
+    18, 14)
+  line_color '#f0eee7'
+}
+layer(:tunnel_pri_fill, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    11, 1,
+    13, 2,
+    14, 4,
+    15, 7,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#f0eee7'
+}
+layer(:tunnel_trunk_fill, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & (tunnel == true) & _!(link == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    11, 1,
+    13, 2,
+    14, 4,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#f0eee7'
+}
+layer(:tunnel_mot_fill, zoom: 10.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & (tunnel == true) & _!(link == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    10, 1,
+    12, 2,
+    13, 3,
+    14, 5,
+    15, 7,
+    16, 9,
+    17, 11,
+    18, 20)
+  line_color '#f0eee7'
+}
+
+layer(:tunnel_rail, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('rail') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    13, 0.5,
+    14, 1,
+    15, 1,
+    16, 3,
+    21, 7)
+  line_color '#dddddd'
+  line_opacity 0.5
+}
+
+layer(:tunnel_rail_dash, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('rail') & (tunnel == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 0.5,
+    16, 1,
+    20, 5)
+  line_color '#ffffff'
+  line_opacity 0.5
+  line_dasharray step(zoom,
+    literal(5, 5),
+    16, literal(6, 6))
+}
+
+layer(:road_service_case, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('service') & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    15, 1,
+    16, 3,
+    17, 6,
+    18, 8)
+  line_color '#fdebce'
+}
+
+layer(:road_minor_case, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified', 'living_street') & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 0.5,
+    14, 2,
+    15, 3,
+    16, 4.3,
+    17, 10,
+    18, 14)
+  line_color interpolate_lab([:linear], zoom,
+    13, '#ffffff',
+    15.7, '#ffffff',
+    16, '#fdebce')
+}
+
+layer(:road_pri_case_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & (ramp == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    12, 2,
+    13, 3,
+    14, 4,
+    15, 5,
+    16, 8,
+    17, 10)
+  line_color '#ffeabb'
+}
+
+layer(:road_trunk_case_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & (ramp == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    12, 2,
+    13, 3,
+    14, 4,
+    15, 5,
+    16, 8,
+    17, 10)
+  line_color '#fbdb98'
+}
+
+layer(:road_mot_case_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & (ramp == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    12, 2,
+    13, 3,
+    14, 4,
+    15, 5,
+    16, 8,
+    17, 10)
+  line_color '#fbdb98'
+}
+
+layer(:road_sec_case_noramp, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('secondary', 'tertiary') & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 1.5,
+    13, 3,
+    14, 5,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color interpolate_lab([:linear], zoom,
+    11, '#fffef9',
+    12.99, '#ffffff',
+    16, '#ffedc0')
+}
+
+layer(:road_pri_case_noramp, zoom: 7.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & _!(ramp == true) & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+  line_color interpolate_lab([:linear], zoom,
+    7, '#ffe7b7',
+    12, '#ffeabb')
+}
+
+layer(:road_trunk_case_noramp, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & _!(ramp == true) & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+  line_color interpolate_lab([:linear], zoom,
+    7, '#ffe7b7',
+    12, '#fbdb98')
+}
+
+layer(:road_mot_case_noramp, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & _!(ramp == true) & _!(tunnel == true) & _!(bridge == true)
+  line_cap :round
+  line_join :round
+
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.7,
+    8, 0.8,
+    11, 3,
+    12, 4,
+    13, 5,
+    14, 7,
+    15, 9,
+    16, 11,
+    17, 13,
+    18, 22)
+  line_opacity interpolate([:linear], zoom,
+    6, 0.5,
+    7, 1)
+  line_color '#fbdb98'
+}
+
+layer(:road_path, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('footway', 'cycleway', 'path', 'track') & _!(tunnel == true) & _!(bridge == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 0.5,
+    16, 1,
+    18, 3)
+  line_color '#d7d7d7'
+  line_dasharray step(zoom,
+    literal(2, 2),
+    18, literal(3, 3))
+}
+
+layer(:road_service_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('service') & _!(tunnel == true) & _!(bridge == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 2,
+    16, 2,
+    17, 4,
+    18, 6)
+  line_color '#ffffff'
+}
+
+layer(:road_minor_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified', 'living_street') & _!(tunnel == true) & _!(bridge == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 3,
+    16, 4,
+    17, 8,
+    18, 12)
+  line_color '#ffffff'
+}
+
+layer(:road_pri_fill_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & (ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    12, 1,
+    13, 1.5,
+    14, 2,
+    15, 3,
+    16, 6,
+    17, 8)
+  line_color '#fefdd7'
+}
+
+layer(:road_trunk_fill_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & (ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    12, 1,
+    13, 1.5,
+    14, 2,
+    15, 3,
+    16, 6,
+    17, 8)
+  line_color '#FFE9A5'
+}
+
+layer(:road_mot_fill_ramp, zoom: 12.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & (ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    12, 1,
+    13, 1.5,
+    14, 2,
+    15, 3,
+    16, 6,
+    17, 8)
+  line_color '#FFE9A5'
+}
+
+layer(:road_sec_fill_noramp, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  # Possibly should have non-ramp condition, but this is what upstream has
+  filter kind.in('secondary', 'tertiary') & _!(tunnel == true) & _!(bridge == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    11, 2,
+    13, 2,
+    14, 3,
+    15, 4,
+    16, 6,
+    17, 10)
+  line_color '#fefdd7'
+}
+
+layer(:road_pri_fill_noramp, zoom: 10.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & _!(tunnel == true) & _!(bridge == true) & _!(ramp == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    10, 0.3,
+    13, 2,
+    14, 4,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#fefdd7'
+}
+
+layer(:road_trunk_fill_noramp, zoom: 10.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & _!(tunnel == true) & _!(bridge == true) & _!(ramp == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    11, 0.3,
+    13, 2,
+    14, 4,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#FFE9A5'
+}
+
+layer(:road_mot_fill_noramp, zoom: 10.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & _!(tunnel == true) & _!(bridge == true) & _!(ramp == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    10, 1,
+    12, 2,
+    13, 3,
+    14, 5,
+    15, 7,
+    16, 9,
+    17, 11,
+    18, 20)
+  line_color '#FFE9A5'
+}
+
+layer(:rail, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('rail') & _!(tunnel == true)
+  line_join :round
+  line_width interpolate([:exponential, 1.3], zoom,
+    13, 0.5,
+    14, 1,
+    15, 1,
+    16, 3,
+    21, 7)
+  line_color '#dddddd'
+}
+
+layer(:rail_dash, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('rail') & _!(tunnel == true)
+  line_join :round
+  line_width interpolate([:exponential, 1.3], zoom,
+    15, 0.5,
+    16, 1,
+    20, 5)
+  line_color '#ffffff'
+  line_dasharray step(zoom,
+    literal(5, 5),
+    17, literal(6, 6))
+}
+
+layer(:bridge_service_case, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('service') & (bridge == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 1,
+    16, 3,
+    17, 6,
+    18, 8)
+  line_color '#fdebce'
+}
+
+layer(:bridge_minor_case, zoom: 13.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified', 'living_street') & (bridge == true)
+  line_join :miter
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 0.5,
+    14, 2,
+    15, 3,
+    16, 4.3,
+    17, 10,
+    18, 14)
+  line_color step(zoom,
+    '#ffffff',
+    16, '#fdebce')
+}
+
+layer(:bridge_sec_case, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('secondary', 'tertiary') & (bridge == true)
+  line_join :miter
+  line_width interpolate([:linear], zoom,
+    11, 0.5,
+    12, 1.5,
+    13, 3,
+    14, 5,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color step(zoom,
+    '#fffef9',
+    13, '#ffedc0')
+}
+
+layer(:bridge_pri_case, zoom: 8.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('secondary', 'tertiary') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+  line_color interpolate_lab([:linear], zoom,
+    8, '#ffe7b7',
+    12, '#ffeabb')
+}
+
+layer(:bridge_trunk_case, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    13, 4,
+    14, 6,
+    15, 8,
+    16, 10,
+    17, 14,
+    18, 18)
+  line_opacity interpolate([:linear], zoom,
+    5, 0.5,
+    7, 1)
+  line_color '#fbdb98'
+}
+
+layer(:bridge_mot_case, zoom: 5.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    6, 0.5,
+    7, 0.8,
+    8, 1,
+    11, 3,
+    12, 4,
+    13, 5,
+    14, 7,
+    15, 9,
+    16, 11,
+    17, 13,
+    18, 22)
+  line_opacity interpolate([:linear], zoom,
+    6, 0.5,
+    7, 1)
+  line_color '#fbdb98'
+}
+
+layer(:bridge_path, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('footway', 'cycleway', 'path', 'track') & (bridge == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    15, 0.5,
+    16, 1,
+    18, 3)
+  line_opacity interpolate([:linear], zoom,
+    6, 0.5,
+    7, 1)
+  line_color '#d7d7d7'
+  line_dasharray step(zoom,
+    literal(2, 2),
+    18, literal(3, 3))
+}
+
+layer(:bridge_service_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('footway', 'cycleway', 'path', 'track') & (bridge == true)
+  line_join :round
+  line_cap :round
+  line_width interpolate([:linear], zoom,
+    15, 2,
+    16, 2,
+    17, 4,
+    18, 6)
+  line_color '#ffffff'
+}
+
+layer(:bridge_minor_fill, zoom: 15.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('residential', 'unclassified', 'living_street') & (bridge == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    15, 3,
+    16, 4,
+    17, 8,
+    18, 12)
+  line_color '#ffffff'
+}
+
+layer(:bridge_pri_fill, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('primary') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    11, 1,
+    13, 2,
+    14, 4,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#fefdd7'
+}
+
+layer(:bridge_trunk_fill, zoom: 11.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('trunk') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    11, 1,
+    13, 2,
+    14, 4,
+    15, 6,
+    16, 8,
+    17, 12,
+    18, 16)
+  line_color '#FFE9A5'
+}
+
+layer(:bridge_mot_fill, zoom: 10.., source: :shortbread, source_layer: :streets) {
+  filter kind.in('motorway') & (bridge == true) & _!(ramp == true)
+  line_join :round
+  line_width interpolate([:linear], zoom,
+    10, 1,
+    12, 2,
+    13, 3,
+    14, 5,
+    15, 7,
+    16, 9,
+    17, 11,
+    18, 20)
+  line_color '#FFE9A5'
+}
+
+layer(:building, source: :shortbread, source_layer: :buildings) {
+  fill_color '#e4dcd0'
+}
+
+layer(:building_top, source: :shortbread, source_layer: :buildings) {
+  fill_translate interpolate([:linear], zoom,
+    14, literal(0, 0),
+    16, literal(-2, -2))
+  fill_color '#f3eadc'
+  fill_outline_color '#e9d8be'
+  fill_opacity interpolate([:linear], zoom,
+    13, 0,
+    16, 1)
+}
+
+layer(:boundary_country_outline, zoom: 6.., source: :shortbread, source_layer: :boundaries) {
+  filter (admin_level == 2) & (maritime != true)
+  line_cap :round
+  line_join :round
+
+  line_color '#f3efed'
+  line_width 8
+  line_opacity 0.5
+}
+
+layer(:boundary_country_inner, source: :shortbread, source_layer: :boundaries) {
+  filter (admin_level == 2) & (maritime != true)
+  line_cap :round
+  line_join :round
+
+  line_color interpolate_lab([:linear], zoom,
+    4, '#ead5d7',
+    5, '#ebd6d8')
+
+  line_width interpolate([:linear], zoom,
+    3, 1,
+    6, 1.5)
+}
+
+# TODO, info not in shortbread: watername_ocean, watername_sea
+
+layer(:watername_lake, source: :shortbread, source_layer: :water_polygons_labels) {
+  # TODO: filter for only lakes, not glaciers
+  text_field '{name}'
+  text_size interpolate([:linear], zoom,
+    13, 9,
+    17, 13)
+  text_font literal('Montserrat Regular Italic',
+    'Noto Sans Italic',
+    'Noto Sans Regular')
+  text_line_height 1.2
+  text_padding 2
+  text_color '#51909c'
+  text_halo_color '#e2eef0'
+  text_halo_width 1
+  text_halo_blur 1
+}
+
+layer(:place_hamlet, zoom: 12..16, source: :shortbread, source_layer: :place_labels) {
+  filter kind.in('hamlet', 'neighbourhood')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    13, 8,
+    14, 10,
+    16, 11)
+  text_offset literal(0.2, 0.2)
+  text_max_width 10
+  text_transform step(zoom,
+    'none',
+    14, :uppercase)
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+layer(:place_suburbs, zoom: 12..16, source: :shortbread, source_layer: :place_labels) {
+  filter kind.in('suburb') # TODO: Add quarter?
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    10, 9,
+    16, 13)
+  text_offset literal(0.2, 0.2)
+  text_max_width 10
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+layer(:place_villages, zoom: 10..16, source: :shortbread, source_layer: :place_labels) {
+  filter kind.in('village')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    10, 9,
+    16, 13)
+  text_offset literal(0.2, 0.2)
+  text_max_width 10
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+layer(:place_town, zoom: 10..16, source: :shortbread, source_layer: :place_labels) {
+  filter kind.in('town')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    9, 10,
+    14, 15)
+  text_offset literal(0.2, 0.2)
+  text_max_width 10
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+layer(:place_country_2, zoom: 3..10, source: :shortbread, source_layer: :boundary_labels) {
+  filter (admin_level == 2) & (way_area <= 700_000_000)
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    3, 10,
+    5, 11,
+    8, 14)
+  text_transform :uppercase
+  text_color interpolate_lab([:linear], zoom,
+    3, '#6b7d91',
+    5, '#8894a3',
+    6, '#a3abb5')
+  text_halo_color '#fbf8f3'
+  text_halo_width 1
+}
+
+layer(:place_country_1, zoom: 2..7, source: :shortbread, source_layer: :boundary_labels) {
+  filter (admin_level == 2) & (way_area > 700_000_000)
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    3, 11,
+    6, 14)
+  text_max_width interpolate([:linear], zoom,
+    2, 6,
+    3, 6,
+    5, 12)
+  text_transform :uppercase
+  text_color interpolate_lab([:linear], zoom,
+    3, '#6b7d91',
+    5, '#8894a3',
+    6, '#a3abb5')
+  text_halo_color '#fbf8f3'
+  text_halo_width 1
+}
+
+layer(:place_state, zoom: 2..7, source: :shortbread, source_layer: :boundary_labels) {
+  filter (admin_level == 4) & (way_area > 70_000_000)
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    5, 12,
+    7, 14)
+  text_max_width 9
+  text_transform :uppercase
+  text_color '#7c8a9b'
+}
+
+# No place_continent
+
+layer(:place_city_r_6, zoom: 8..15, source: :shortbread, source_layer: :place_labels) {
+  filter place.in('village', 'town', 'hamlet')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    8, 12,
+    10, 14,
+    13, 17,
+    14, 20)
+  text_max_width 10
+  text_transform :uppercase
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+layer(:place_city_r_5, zoom: 8..15, source: :shortbread, source_layer: :place_labels) {
+  filter place.in('capital', 'state_capital', 'city')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    8, 14,
+    10, 16,
+    13, 19,
+    14, 22)
+  text_max_width 10
+  text_transform :uppercase
+  text_color '#405c78'
+  text_halo_color '#f2f5f8'
+  text_halo_width 1
+}
+
+# TODO: Make sense of the place_city_r6, place_city_r5, place_city_dot_r7,
+# place_city_dot_r4, place_city_dot_r2, place_city_dot_z7, place_capital_dot_z7
+# These need putting out in a table to make sense of when they start/stop
+# and of what they cover.
+
+layer(:poi_stadium, zoom: 15.., source: :shortbread, source_layer: :pois) {
+  filter leisure.in('stadium') # Missing cemetery and attraction
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    15, 8,
+    17, 9,
+    18, 10)
+
+  text_transform :uppercase
+  text_color '#666666'
+  text_halo_color 'rgba(255,255,255,0.15)'
+  text_halo_width 1
+}
+
+# TODO: Fold this into layer above using ordering
+layer(:poi_park, zoom: 15.., source: :shortbread, source_layer: :pois) {
+  filter leisure.in('park')
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    15, 8,
+    17, 9,
+    18, 10)
+
+  text_transform :uppercase
+  text_color '#666666'
+  text_halo_color 'rgba(255,255,255,0.15)'
+  text_halo_width 1
+}
+
+layer(:roadname_minor, zoom: 16..., source: :shortbread, source_layer: :street_labels) {
+  filter kind.in('residential', 'unclassified', 'living_street')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size 9
+  symbol_placement :line
+  symbol_spacing 200
+  text_color '#87919e'
+  text_halo_color '#fbf8f3'
+  text_halo_width 1
+}
+
+layer(:roadname_sec, zoom: 16..., source: :shortbread, source_layer: :street_labels) {
+  filter kind.in('secondary', 'tertiary')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    15, 9,
+    16, 11,
+    18, 12)
+  symbol_placement :line
+  symbol_spacing 200
+  text_color '#87919e'
+  text_halo_color '#fbf8f3'
+  text_halo_width 1
+}
+
+layer(:roadname_pri, zoom: 14..., source: :shortbread, source_layer: :street_labels) {
+  filter kind.in('primary')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    14, 10,
+    15, 10,
+    16, 11,
+    18, 12)
+  symbol_placement :line
+  symbol_spacing interpolate([:linear], zoom,
+    6, 200,
+    16, 250)
+  text_letter_spacing interpolate([:linear], zoom,
+    14, 0,
+    16, 0.2)
+  text_color '#798493'
+  text_halo_color '#fefde1'
+  text_halo_width 1
+}
+
+layer(:roadname_major, zoom: 13..., source: :shortbread, source_layer: :street_labels) {
+  filter kind.in('trunk', 'motorway')
+  text_field '{name}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    14, 10,
+    15, 10,
+    16, 11,
+    18, 12)
+  symbol_placement :line
+  symbol_spacing interpolate([:linear], zoom,
+    6, 200,
+    16, 250)
+  text_letter_spacing interpolate([:linear], zoom,
+    13, 0,
+    16, 0.2)
+  text_color '#798493'
+  text_halo_color '#fff0c4'
+  text_halo_width 1
+}
+
+layer(:housenumber, zoom: 17..., source: :shortbread, source_layer: :addresses) {
+  text_field '{housenumber}'
+  text_font literal('Montserrat Regular',
+    'Noto Sans Regular')
+  text_size interpolate([:linear], zoom,
+    17, 9,
+    18, 11)
+  text_color '#d2b17d'
+  text_halo_color 'rgba(255,255,255,0.15)'
+  text_halo_width 0.75
+}
+
+# TODO: Check regular vs medium in fonts
