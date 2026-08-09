@@ -2,6 +2,9 @@
 
 A Glug port of [CARTO Voyager](https://github.com/CartoDB/basemap-styles) to Glug and Shortbread tiles.
 
+![Map of Europe](/docs/demo-lowzoom.png)
+![Street level map in London](/docs/demo-highzoom.png)
+
 ## Installing
 
 Install
@@ -26,6 +29,8 @@ Then run a web server on port 8000 serving the current working directory. Any se
 ```sh
 npx http-server . -p 8000 --cors -c-1
 ```
+
+Open [http://127.0.0.1:8000/explorer.html](http://127.0.0.1:8000/explorer.html) in a web browser.
 
 ## Roadmap
 
